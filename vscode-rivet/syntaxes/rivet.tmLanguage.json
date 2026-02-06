@@ -1,0 +1,94 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Rivet",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#numbers"
+    },
+    {
+      "include": "#types"
+    },
+    {
+      "include": "#functions"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.rivet",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.rivet",
+          "match": "\\b(if|else|match|for|while|loop|break|continue|return)\\b"
+        },
+        {
+          "name": "keyword.other.rivet",
+          "match": "\\b(let|mut|fn|struct|enum|trait|impl|use|mod|pub|const|static|ref|opt|some|none|wasm|import|export)\\b"
+        },
+        {
+          "name": "storage.modifier.rivet",
+          "match": "\\b(mut|pub|const|static)\\b"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.rivet",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.rivet",
+              "match": "\\\\."
+            }
+          ]
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.rivet",
+          "match": "\\b[0-9][0-9_]*\\.?[0-9_]*(?:[eE][+-]?[0-9_]+)?\\b"
+        }
+      ]
+    },
+    "types": {
+      "patterns": [
+        {
+          "name": "storage.type.rivet",
+          "match": "\\b(i32|i64|f32|f64|bool|str|unit|Self)\\b"
+        },
+        {
+          "name": "entity.name.type.rivet",
+          "match": "\\b[A-Z][a-zA-Z0-9_]*\\b"
+        }
+      ]
+    },
+    "functions": {
+      "patterns": [
+        {
+          "name": "entity.name.function.rivet",
+          "match": "\\b([a-z_][a-zA-Z0-9_]*)\\s*(?=\\()"
+        }
+      ]
+    }
+  },
+  "scopeName": "source.rivet"
+}

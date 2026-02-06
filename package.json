@@ -1,0 +1,54 @@
+{
+  "name": "@rivet-lang/language-server",
+  "version": "0.1.0",
+  "description": "Language server for the Rivet programming language",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "napi": {
+    "name": "rivet-napi",
+    "triples": {
+      "defaults": true,
+      "additional": [
+        "aarch64-apple-darwin",
+        "x86_64-apple-darwin",
+        "x86_64-pc-windows-msvc",
+        "x86_64-unknown-linux-gnu"
+      ]
+    }
+  },
+  "scripts": {
+    "artifacts": "napi artifacts",
+    "build": "napi build --platform --release --pipe \"prettier -w\"",
+    "build:debug": "napi build --platform --pipe \"prettier -w\"",
+    "prepublishOnly": "napi prepublish -t npm",
+    "test": "cargo test",
+    "universal": "napi universal",
+    "version": "napi version"
+  },
+  "keywords": [
+    "rivet",
+    "language-server",
+    "lsp",
+    "webassembly",
+    "wasm"
+  ],
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/rivet-lang/rivet"
+  },
+  "license": "MIT OR Apache-2.0",
+  "devDependencies": {
+    "@napi-rs/cli": "^2.18.0",
+    "@types/node": "^20.10.0",
+    "prettier": "^3.1.0",
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">= 10"
+  },
+  "packageManager": "npm@10.2.4"
+}

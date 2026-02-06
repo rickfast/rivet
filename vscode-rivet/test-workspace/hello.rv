@@ -1,0 +1,39 @@
+// Rivet Test File
+// This file demonstrates the language server features
+
+wasm import "env" {
+    fn print_i32(x: i32);
+    fn print_str(s: i32);
+}
+
+// This should work - valid function
+wasm export fn add(a: i32, b: i32) {
+    print_i32(a + b);
+}
+
+// This should work - multiplication
+wasm export fn multiply(x: i32, y: i32) {
+    print_i32(x * y);
+}
+
+// ERROR: This should show "Undefined function: unknown"
+wasm export fn test_error() {
+    unknown_function();
+}
+
+// ERROR: This should show "Type mismatch" (returns bool instead of i32)
+wasm export fn wrong_type() -> i32 {
+    return true;
+}
+
+// Valid function with multiple operations
+wasm export fn complex(a: i32, b: i32, c: i32) {
+    print_i32(a + b);
+    print_i32(b * c);
+    print_i32(a - c);
+}
+
+// Try auto-completion:
+// - Type "fn" and press Ctrl+Space
+// - Type "wasm" and press Ctrl+Space
+// - Type "struct" and press Ctrl+Space

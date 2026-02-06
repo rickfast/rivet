@@ -1,0 +1,11 @@
+wasm import "env" {
+    fn print_i32(x: i32);
+}
+
+wasm export fn test_arithmetic(a: i32, b: i32) {
+    let sum: i32 = a + b;
+    print_i32(sum);
+
+    let product: i32 = a * b;
+    print_i32(product);
+}

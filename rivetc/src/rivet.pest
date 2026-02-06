@@ -1,0 +1,166 @@
+WHITESPACE = _{ " " | "\t" | "\r" | "\n" }
+COMMENT = _{ "//" ~ (!"\n" ~ ANY)* }
+
+// ===== Module =====
+module = { SOI ~ item* ~ EOI }
+
+item = _{
+    struct_decl
+    | import_block
+    | function_decl
+}
+
+// ===== Struct Declaration =====
+struct_decl = {
+    "struct" ~ identifier ~ "{" ~ field_list ~ "}"
+}
+
+field_list = { (field ~ ("," ~ field)* ~ ","?)? }
+field = { ("mut")? ~ identifier ~ ":" ~ type_expr }
+
+// ===== Import Block =====
+import_block = {
+    "wasm" ~ "import" ~ string_literal ~ "{" ~ import_fn* ~ "}"
+}
+
+import_fn = {
+    "fn" ~ identifier ~ "(" ~ param_list ~ ")" ~ ("->" ~ type_expr)?  ~ ";"
+}
+
+// ===== Function Declaration =====
+function_decl = {
+    ("wasm" ~ "export")? ~ "fn" ~ identifier ~ "(" ~ param_list ~ ")" ~ ("->" ~ type_expr)? ~ block
+}
+
+param_list = { (param ~ ("," ~ param)* ~ ","?)? }
+param = { identifier ~ ":" ~ type_expr }
+
+// ===== Types =====
+type_expr = {
+    type_opt
+    | type_ref
+    | type_primitive
+    | type_named
+}
+
+type_opt = { "opt" ~ type_primary }
+type_ref = { "ref" ~ type_primary }
+type_primary = { type_primitive | type_named }
+type_primitive = { "i32" | "i64" | "f32" | "f64" | "bool" }
+type_named = { identifier }
+
+// ===== Statements =====
+statement = _{
+    let_stmt
+    | return_stmt
+    | expr_stmt
+}
+
+let_stmt = {
+    "let" ~ identifier ~ (":" ~ type_expr)? ~ "=" ~ expr ~ ";"
+}
+
+return_stmt = {
+    "return" ~ expr? ~ ";"
+}
+
+expr_stmt = {
+    expr ~ ";"
+}
+
+// ===== Blocks =====
+block = {
+    "{" ~ statement* ~ expr? ~ "}"
+}
+
+// ===== Expressions =====
+expr = { logical_or }
+
+logical_or = { logical_and ~ ("||" ~ logical_and)* }
+logical_and = { equality ~ ("&&" ~ equality)* }
+equality = { comparison ~ (("==" | "!=") ~ comparison)* }
+comparison = { additive ~ (("<=" | ">=" | "<" | ">") ~ additive)* }
+additive = { multiplicative ~ (("+" | "-") ~ multiplicative)* }
+multiplicative = { unary ~ (("*" | "/" | "%") ~ unary)* }
+
+unary = {
+    ("!" ~ unary)
+    | ("-" ~ unary)
+    | postfix
+}
+
+postfix = {
+    primary ~ (field_access | unwrap_op)*
+}
+
+field_access = { "." ~ identifier }
+unwrap_op = { "!" }
+
+primary = _{
+    int_literal
+    | float_literal
+    | bool_literal
+    | string_literal
+    | none_literal
+    | some_expr
+    | gc_alloc
+    | struct_literal
+    | if_expr
+    | match_expr
+    | call_expr
+    | identifier
+    | paren_expr
+    | block_expr
+}
+
+int_literal = @{ "-"? ~ ASCII_DIGIT+ }
+float_literal = @{ "-"? ~ ASCII_DIGIT+ ~ "." ~ ASCII_DIGIT+ }
+bool_literal = { "true" | "false" }
+string_literal = @{ "\"" ~ (!"\"" ~ ANY)* ~ "\"" }
+none_literal = { "none" }
+
+some_expr = { "some" ~ "(" ~ expr ~ ")" }
+
+gc_alloc = { "@" ~ primary }
+
+struct_literal = {
+    identifier ~ "{" ~ field_init_list ~ "}"
+}
+
+field_init_list = { (field_init ~ ("," ~ field_init)* ~ ","?)? }
+field_init = { identifier ~ ":" ~ expr }
+
+if_expr = {
+    "if" ~ expr ~ block ~ ("else" ~ (if_expr | block))?
+}
+
+match_expr = {
+    "match" ~ expr ~ "{" ~ match_arm ~ ("," ~ match_arm)* ~ ","? ~ "}"
+}
+
+match_arm = {
+    pattern ~ "=>" ~ (expr | block)
+}
+
+pattern = {
+    pattern_some
+    | pattern_none
+    | pattern_wildcard
+}
+
+pattern_some = { "some" ~ "(" ~ identifier ~ ")" }
+pattern_none = { "none" }
+pattern_wildcard = { "_" }
+
+call_expr = {
+    identifier ~ "(" ~ arg_list ~ ")"
+}
+
+arg_list = { (expr ~ ("," ~ expr)* ~ ","?)? }
+
+paren_expr = { "(" ~ expr ~ ")" }
+
+block_expr = { block }
+
+// ===== Identifiers =====
+identifier = @{ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "_")* }

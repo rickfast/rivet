@@ -1,0 +1,8 @@
+wasm import "env" {
+    fn print_i32(x: i32);
+}
+
+wasm export fn multiply_and_print(a: i32, b: i32) {
+    print_i32(a * b);
+    print_i32(a + b);
+}

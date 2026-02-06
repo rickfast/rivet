@@ -1,0 +1,12 @@
+target/
+Cargo.lock
+.cargo/
+.github/
+examples/
+rivetc/tests/
+rivetc/src/
+rivet-lsp/src/
+rivet-napi/src/
+*.rv
+.gitignore
+.git/
